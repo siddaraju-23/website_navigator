@@ -4,6 +4,7 @@ const multer = require('multer');
 const XLSX = require('xlsx');
 const fs = require('fs');
 const csv = require('csv-parser');
+const PORT = process.env.PORT || 5000;
 
 const app = express();
 app.use(cors());
@@ -47,4 +48,4 @@ app.post('/upload', upload.single('file'), (req, res) => {
   }
 });
 
-app.listen(5000, () => console.log('Server running on 5000'));
+app.listen(PORT, () => console.log(`Server running on ${PORT}`));
