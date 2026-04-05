@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import axios from 'axios';
+import { uploadFile } from '../services/api';
 import Loader from './Loader';
 
 export default function Navbar({ setUrls, setIndex }) {
@@ -18,12 +18,12 @@ export default function Navbar({ setUrls, setIndex }) {
     try {
       setLoading(true);
 
-      const res = await axios.post('http://localhost:5000/upload', formData);
+      const res = await uploadFile(formData);
 
       setUrls(res.data.urls);
       setIndex(0);
     } catch (err) {
-      console.log(err);
+      console.error(err);
       alert('Upload failed');
     } finally {
       setLoading(false);
@@ -31,39 +31,36 @@ export default function Navbar({ setUrls, setIndex }) {
   };
 
   return (
-    <nav className="bg-linear-to-r from-blue-600 to-indigo-600 shadow-md px-6 py-4 flex flex-col md:flex-row items-center justify-between">
-      {/* Title */}
-      <h1 className="text-white text-2xl font-bold mb-3 md:mb-0">
-        🌐 Website Navigator
-      </h1>
+    <nav className="bg-linear-to-r from-blue-600 to-indigo-600 shadow-lg px-6 py-4 flex flex-col md:flex-row items-center justify-between">
+      {/* Left: Logo */}
+      <div className="flex items-center gap-2">
+        <span className="text-2xl">🌐</span>
+        <h1 className="text-white text-xl font-bold">Website Navigator</h1>
+      </div>
 
-      {/* Upload Section */}
-      <div className="flex items-center gap-4">
-        {/* Hidden file input */}
-        <label className="cursor-pointer bg-white text-blue-600 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition">
-          Upload File
+      {/* Right: Upload */}
+      <div className="flex items-center gap-4 mt-3 md:mt-0">
+        {/* Upload Button */}
+        <label className="cursor-pointer bg-white text-blue-600 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition shadow">
+          📤 Upload File
           <input
             type="file"
+            accept=".xlsx,.xls,.csv"
             onChange={handleUpload}
             className="hidden"
-            accept=".xlsx,.xls,.csv"
           />
         </label>
 
-        {/* File name */}
+        {/* File Name */}
         {fileName && (
-          <span className="text-white text-sm truncate max-w-37.5">
+          <span className="text-white text-sm max-w-37.5 truncate">
             {fileName}
           </span>
         )}
-      </div>
 
-      {/* Loader */}
-      {loading && (
-        <div className="mt-3 md:mt-0">
-          <Loader text="Uploading..." />
-        </div>
-      )}
+        {/* Loader */}
+        {loading && <Loader />}
+      </div>
     </nav>
   );
 }
